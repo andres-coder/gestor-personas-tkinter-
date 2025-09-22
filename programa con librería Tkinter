@@ -1,0 +1,111 @@
+import tkinter as tk
+from tkinter import messagebox
+
+
+# Clase Libro
+class Libro:
+    def __init__(self, titulo, autor, fecha_publicacion):
+        self.titulo = titulo
+        self.autor = autor
+        self.fecha_publicacion = fecha_publicacion
+
+    def __str__(self):
+        return f"{self.titulo} | {self.autor} | {self.fecha_publicacion}"
+
+
+# Clase principal con Tkinter
+class App:
+    def __init__(self, root):
+        self.root = root
+        self.root.title("Gestor de Libros")
+        self.libros = []  # lista de instancias Libro
+
+        # --- Formulario ---
+        tk.Label(root, text="Título:").pack()
+        self.entry_titulo = tk.Entry(root)
+        self.entry_titulo.pack()
+
+        tk.Label(root, text="Autor:").pack()
+        self.entry_autor = tk.Entry(root)
+        self.entry_autor.pack()
+
+        tk.Label(root, text="Fecha de publicación:").pack()
+        self.entry_fecha = tk.Entry(root)
+        self.entry_fecha.pack()
+
+        # --- Botones ---
+        self.btn_agregar = tk.Button(root, text="Agregar", command=self.agregar)
+        self.btn_agregar.pack(pady=5)
+
+        self.btn_modificar = tk.Button(root, text="Modificar", command=self.modificar)
+        self.btn_modificar.pack(pady=5)
+
+        self.btn_eliminar = tk.Button(root, text="Eliminar", command=self.eliminar)
+        self.btn_eliminar.pack(pady=5)
+
+        self.btn_listar = tk.Button(root, text="Listar", command=self.listar)
+        self.btn_listar.pack(pady=5)
+
+        # --- Lista ---
+        self.listbox = tk.Listbox(root, width=50)
+        self.listbox.pack(pady=10)
+
+    # Métodos
+    def agregar(self):
+        titulo = self.entry_titulo.get()
+        autor = self.entry_autor.get()
+        fecha_publicacion = self.entry_fecha.get()
+
+        if not titulo or not autor or not fecha_publicacion:
+            messagebox.showwarning("Atención", "Complete todos los campos")
+            return
+
+        # Aquí no forzamos número, porque puede ser una fecha tipo "2020-05-10" o solo un año
+        self.libros.append(Libro(titulo, autor, fecha_publicacion))
+        self.listar()
+        self.limpiar_campos()
+
+    def modificar(self):
+        index = self.listbox.curselection()
+        if not index:
+            messagebox.showwarning("Atención", "Seleccione un libro para modificar")
+            return
+
+        idx = index[0]
+        titulo = self.entry_titulo.get()
+        autor = self.entry_autor.get()
+        fecha_publicacion = self.entry_fecha.get()
+
+        if not titulo or not autor or not fecha_publicacion:
+            messagebox.showwarning("Atención", "Complete todos los campos")
+            return
+
+        self.libros[idx] = Libro(titulo, autor, fecha_publicacion)
+        self.listar()
+        self.limpiar_campos()
+
+    def eliminar(self):
+        index = self.listbox.curselection()
+        if not index:
+            messagebox.showwarning("Atención", "Seleccione un libro para eliminar")
+            return
+        idx = index[0]
+        self.libros.pop(idx)
+        self.listar()
+
+    def listar(self):
+        self.listbox.delete(0, tk.END)
+        for libro in self.libros:
+            self.listbox.insert(tk.END, str(libro))
+
+    def limpiar_campos(self):
+        self.entry_titulo.delete(0, tk.END)
+        self.entry_autor.delete(0, tk.END)
+        self.entry_fecha.delete(0, tk.END)
+
+
+# Ejecutar
+if __name__ == "__main__":
+    root = tk.Tk()
+    app = App(root)
+    root.mainloop()
