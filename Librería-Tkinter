@@ -1,0 +1,121 @@
+import tkinter as tk
+from tkinter import messagebox
+
+# Clase Persona
+class Persona:
+    def __init__(self, nombre, edad, correo):
+        self.nombre = nombre
+        self.edad = edad
+        self.correo = correo
+
+    def __str__(self):
+        return f"{self.nombre} | {self.edad} años | {self.correo}"
+
+
+# Clase principal con Tkinter
+class App:
+    def __init__(self, root):
+        self.root = root
+        self.root.title("Gestor de Personas")
+        self.personas = []  # lista de instancias Persona
+
+        # --- Formulario ---
+        tk.Label(root, text="Nombre:").pack()
+        self.entry_nombre = tk.Entry(root)
+        self.entry_nombre.pack()
+
+        tk.Label(root, text="Edad:").pack()
+        self.entry_edad = tk.Entry(root)
+        self.entry_edad.pack()
+
+        tk.Label(root, text="Correo:").pack()
+        self.entry_correo = tk.Entry(root)
+        self.entry_correo.pack()
+
+        # --- Botones ---
+        self.btn_agregar = tk.Button(root, text="Agregar", command=self.agregar)
+        self.btn_agregar.pack(pady=5)
+
+        self.btn_modificar = tk.Button(root, text="Modificar", command=self.modificar)
+        self.btn_modificar.pack(pady=5)
+
+        self.btn_eliminar = tk.Button(root, text="Eliminar", command=self.eliminar)
+        self.btn_eliminar.pack(pady=5)
+
+        self.btn_listar = tk.Button(root, text="Listar", command=self.listar)
+        self.btn_listar.pack(pady=5)
+
+        # --- Lista ---
+        self.listbox = tk.Listbox(root, width=50)
+        self.listbox.pack(pady=10)
+
+    # Métodos
+    def agregar(self):
+        nombre = self.entry_nombre.get()
+        edad = self.entry_edad.get()
+        correo = self.entry_correo.get()
+
+        if not nombre or not edad or not correo:
+            messagebox.showwarning("Atención", "Complete todos los campos")
+            return
+
+        try:
+            edad = int(edad)
+        except ValueError:
+            messagebox.showerror("Error", "La edad debe ser un número entero")
+            return
+
+        self.personas.append(Persona(nombre, edad, correo))
+        self.listar()
+        self.limpiar_campos()
+
+    def modificar(self):
+        index = self.listbox.curselection()
+        if not index:
+            messagebox.showwarning("Atención", "Seleccione una persona para modificar")
+            return
+
+        idx = index[0]
+        nombre = self.entry_nombre.get()
+        edad = self.entry_edad.get()
+        correo = self.entry_correo.get()
+
+        if not nombre or not edad or not correo:
+            messagebox.showwarning("Atención", "Complete todos los campos")
+            return
+
+        try:
+            edad = int(edad)
+        except ValueError:
+            messagebox.showerror("Error", "La edad debe ser un número entero")
+            return
+
+        self.personas[idx] = Persona(nombre, edad, correo)
+        self.listar()
+        self.limpiar_campos()
+
+    def eliminar(self):
+        index = self.listbox.curselection()
+        if not index:
+            messagebox.showwarning("Atención", "Seleccione una persona para eliminar")
+            return
+        idx = index[0]
+        self.personas.pop(idx)
+        self.listar()
+
+    def listar(self):
+        self.listbox.delete(0, tk.END)
+        for p in self.personas:
+            self.listbox.insert(tk.END, str(p))
+
+    def limpiar_campos(self):
+        self.entry_nombre.delete(0, tk.END)
+        self.entry_edad.delete(0, tk.END)
+        self.entry_correo.delete(0, tk.END)
+
+
+# Ejecutar
+if __name__ == "__main__":
+    root = tk.Tk()
+    app = App(root)
+    root.mainloop()
